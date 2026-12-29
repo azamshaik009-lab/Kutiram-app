@@ -31,7 +31,7 @@ label{display:block;margin:14px 0 6px}#note{width:100%;height:50px;border-radius
 .sum{background:var(--card);border-radius:14px;padding:14px 16px;margin:24px 0;text-align:left}.sum div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
 #snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4}#snow i{position:absolute;top:-24px;border-radius:50%;background:radial-gradient(circle,#fff 25%,rgba(255,255,255,.55) 55%,rgba(255,255,255,0) 72%);animation:fall linear infinite}#snow i.k{background:none}#snow svg{display:block;width:100%;height:100%;stroke:#fff;stroke-width:2;stroke-linecap:round;fill:none}
 @keyframes fall{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(18px,27vh,0)}50%{transform:translate3d(0,54vh,0)}75%{transform:translate3d(-18px,81vh,0)}100%{transform:translate3d(0,108vh,0)}}
-.cap{position:relative}.cap svg{position:absolute;left:8px;right:8px;top:-7px;width:calc(100% - 16px);height:15px;fill:#fff;pointer-events:none}.ny{color:var(--gold);font-weight:700;margin:-4px 0 12px}
+.cap{position:relative}.cap svg{position:absolute;left:8px;right:8px;top:-7px;width:calc(100% - 16px);height:15px;fill:#fff;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#snow{display:none}}
 </style></head><body><main id="app" class="w" aria-live="polite"><p class="soft" style="padding:60px 0;text-align:center">Opening the menu…</p></main>
 <script>
@@ -74,7 +74,7 @@ function draw(){document.querySelector('.bar')?.remove();bar=el('div',{className
   if(!menu.open){app.replaceChildren(head(),el('div',{className:'big'},el('h1',{},'Please ask the staff'),el('p',{className:'soft'},'Ordering from the table is closed right now.')));return}
   if(view==='menu'){const list=el('div'),cats=[...new Set(menu.items.map(i=>i.cat).filter(Boolean))],chips=el('div',{className:'cats'}),paint=()=>chips.replaceChildren(...['',...cats].map(k=>el('button',{'aria-pressed':String(k===cat),on(e){const x=chips.scrollLeft;cat=k;q='';find.value='';paint();chips.scrollLeft=x;drawList(list);scrollTo(0,0)}},(s=>s?el('img',{src:s,alt:''}):el('i',{},k?k[0]:'All'))(k&&menu.items.filter(i=>i.cat===k).map(photoOf).find(Boolean)),k||'Menu')));
     const find=el('input',{id:'q',type:'search',placeholder:'Search the menu','aria-label':'Search the menu',value:q,oninput(){q=find.value;drawList(list)}});paint();
-    app.replaceChildren(head(),SNOW?el('p',{className:'ny'},'Merry Christmas and Happy New Year 2027'):'',askRow(),el('div',{className:'st'},capped(find),cats.length>1?chips:null),list);drawList(list);document.body.append(bar);drawBar();return}
+    app.replaceChildren(head(),askRow(),el('div',{className:'st'},capped(find),cats.length>1?chips:null),list);drawList(list);document.body.append(bar);drawBar();return}
   const l=lines();if(!l.length){view='menu';if(err){told=err;err=''}return draw()}
   const n=el('input',{id:'note',value:note,maxLength:200,placeholder:'Less spicy, no onion','aria-labelledby':'nl',oninput(){note=n.value;save()}});
   app.replaceChildren(head(),el('h2',{},'Check your order'),...l.map(i=>row(i,draw)),el('div',{className:'t'},el('span',{},'Total'),el('span',{},rs(total(l)))),el('label',{id:'nl',htmlFor:'note'},'Anything to tell the kitchen? (optional)'),n,el('p',{className:'soft',style:'margin-top:14px'},'You pay at the counter after eating.'),err?el('p',{className:'err',role:'alert'},err):'');
