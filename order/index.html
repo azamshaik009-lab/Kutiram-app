@@ -38,6 +38,8 @@ label{display:block;margin:14px 0 6px}#note{width:100%;height:50px;border-radius
 </style></head><body><main id="app" class="w" aria-live="polite"><p class="soft" style="padding:60px 0;text-align:center">Opening the menu…</p></main>
 <script>
 'use strict';
+// The first QR codes had the old address. They open the same page at New Bites' own address.
+if(location.hostname==='azamshaik009-lab.github.io')location.replace('https://new-bites.github.io/'+location.search);
 const API='https://script.google.com/macros/s/AKfycbxz5YWV47nYk2fpvKV4AdwN9UZfrEqucf11OHbZteJkfp76aMAGPuXTfuoGrS-HjkQsPQ/exec';/*API*/
 const DEMO=null;/*DEMO*/
 const app=document.getElementById('app'),table=new URLSearchParams(location.search).get('t')||'',KEY='kt-order-'+table;
