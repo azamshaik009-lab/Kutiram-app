@@ -29,6 +29,10 @@ label{display:block;margin:14px 0 6px}#note{width:100%;height:50px;border-radius
 .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:22px 0 0;text-align:left;font-size:14px;color:var(--soft)}.st3 i{display:block;height:8px;border-radius:4px;background:var(--line);margin-bottom:8px}.st3 .d{color:var(--ink);font-weight:600}.st3 .d i{background:var(--green)}.st3 .h{color:var(--gold);font-weight:700}.st3 .h i{background:var(--gold)}
 .ask{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 0}.ask button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;line-height:1.3;padding:6px}.ask small{display:block;font-weight:500;font-size:13px}.ask button[aria-pressed=true]{border-color:var(--green);background:#17402A}.told:empty{display:none}.told{margin-top:10px;font-weight:600}
 .sum{background:var(--card);border-radius:14px;padding:14px 16px;margin:24px 0;text-align:left}.sum div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+#snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4}#snow i{position:absolute;top:-24px;border-radius:50%;background:radial-gradient(circle,#fff 25%,rgba(255,255,255,.55) 55%,rgba(255,255,255,0) 72%);animation:fall linear infinite}#snow i.k{background:none}#snow svg{display:block;width:100%;height:100%;stroke:#fff;stroke-width:2;stroke-linecap:round;fill:none}
+@keyframes fall{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(18px,27vh,0)}50%{transform:translate3d(0,54vh,0)}75%{transform:translate3d(-18px,81vh,0)}100%{transform:translate3d(0,108vh,0)}}
+.cap{position:relative}.cap svg{position:absolute;left:8px;right:8px;top:-7px;width:calc(100% - 16px);height:15px;fill:#fff;pointer-events:none}.ny{color:var(--gold);font-weight:700;margin:-4px 0 12px}
+@media (prefers-reduced-motion:reduce){#snow{display:none}}
 </style></head><body><main id="app" class="w" aria-live="polite"><p class="soft" style="padding:60px 0;text-align:center">Opening the menu…</p></main>
 <script>
 'use strict';
@@ -38,6 +42,10 @@ const app=document.getElementById('app'),table=new URLSearchParams(location.sear
 let menu=null,cart={},cat='',q='',note='',sent=null,busy=false,timer=0,view='menu',err='',calls=[],told='',lastTap=Date.now();
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}},set(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch{}}};
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a))n==='on'?e.onclick=v:n in e&&n!=='list'?e[n]=v:e.setAttribute(n,v);e.append(...k.filter(x=>x!=null&&x!==false));return e};
+/** Christmas and New Year snow, until the end of 2 January 2027 in India. It never catches a tap. */
+const SNOW=Date.now()<Date.UTC(2027,0,2,18,30);
+if(SNOW){const s=document.createElement('div');s.id='snow';s.setAttribute('aria-hidden','true');s.innerHTML=Array.from({length:34},(_,i)=>{const k=i%5===0,z=k?16:[6,9,7,15,8][i%5===0?0:i*3%5],ms=9000+i*1373%8000;return `<i class="${k?'k':''}" style="left:${i*61%100}%;width:${z}px;height:${z}px;opacity:${.45+i*3%5/10};animation-duration:${ms}ms;animation-delay:-${i*37%100*ms/100}ms">${k?'<svg viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11M21.5 6.5l-19 11M12 5L9 2.5M12 5l3-2.5M12 19l-3 2.5M12 19l3 2.5"/></svg>':''}</i>`}).join('');document.body.append(s)}
+const capped=e=>{if(!SNOW)return e;const w=el('div',{className:'cap'},e);w.insertAdjacentHTML('beforeend','<svg viewBox="0 0 300 15" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8C10 3 22 6 32 4s18-4 32-1 24 2 36 0 26-4 40 0 22 1 34-1 26-3 38 1 24 1 36-1 34-2 52 6c-8 3-14 1-20 0s-10 5-18 3-16-3-26 0-14 1-22-1-18 5-28 2-18-2-28 0-16 3-26 0-18 0-28 1-20-3-30-1-16 4-24 1S14 11 0 8Z"/></svg>');return w};
 const rs=p=>'₹'+(p/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 const lines=()=>menu.items.filter(i=>cart[i.id]&&!i.off).map(i=>({...i,qty:cart[i.id]})),total=l=>l.reduce((a,x)=>a+x.sell*x.qty,0),count=l=>l.reduce((a,x)=>a+x.qty,0);
 async function ask(action,more={}){
@@ -66,7 +74,7 @@ function draw(){document.querySelector('.bar')?.remove();bar=el('div',{className
   if(!menu.open){app.replaceChildren(head(),el('div',{className:'big'},el('h1',{},'Please ask the staff'),el('p',{className:'soft'},'Ordering from the table is closed right now.')));return}
   if(view==='menu'){const list=el('div'),cats=[...new Set(menu.items.map(i=>i.cat).filter(Boolean))],chips=el('div',{className:'cats'}),paint=()=>chips.replaceChildren(...['',...cats].map(k=>el('button',{'aria-pressed':String(k===cat),on(e){const x=chips.scrollLeft;cat=k;q='';find.value='';paint();chips.scrollLeft=x;drawList(list);scrollTo(0,0)}},(s=>s?el('img',{src:s,alt:''}):el('i',{},k?k[0]:'All'))(k&&menu.items.filter(i=>i.cat===k).map(photoOf).find(Boolean)),k||'Menu')));
     const find=el('input',{id:'q',type:'search',placeholder:'Search the menu','aria-label':'Search the menu',value:q,oninput(){q=find.value;drawList(list)}});paint();
-    app.replaceChildren(head(),askRow(),el('div',{className:'st'},find,cats.length>1?chips:null),list);drawList(list);document.body.append(bar);drawBar();return}
+    app.replaceChildren(head(),SNOW?el('p',{className:'ny'},'Merry Christmas and Happy New Year 2027'):'',askRow(),el('div',{className:'st'},capped(find),cats.length>1?chips:null),list);drawList(list);document.body.append(bar);drawBar();return}
   const l=lines();if(!l.length){view='menu';if(err){told=err;err=''}return draw()}
   const n=el('input',{id:'note',value:note,maxLength:200,placeholder:'Less spicy, no onion','aria-labelledby':'nl',oninput(){note=n.value;save()}});
   app.replaceChildren(head(),el('h2',{},'Check your order'),...l.map(i=>row(i,draw)),el('div',{className:'t'},el('span',{},'Total'),el('span',{},rs(total(l)))),el('label',{id:'nl',htmlFor:'note'},'Anything to tell the kitchen? (optional)'),n,el('p',{className:'soft',style:'margin-top:14px'},'You pay at the counter after eating.'),err?el('p',{className:'err',role:'alert'},err):'');
